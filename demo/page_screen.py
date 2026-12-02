@@ -73,7 +73,7 @@ class ScreenPage(Page):
 
     def on_tick(self):
         st, _ = self.app.live_state()
-        d = merged(self.app.rec, st, self.app.kit, screen_state=screen_state_from_log)
+        d = merged(self.app.rec, st, self.app.kit, screen_state=screen_state_from_log, past=self.app.pc_recordings)
         if self.app.simulated:
             d["source"] = "SIMULATED board (rehearsal)"
         key = repr(sorted((k, str(v)) for k, v in d.items()))
@@ -86,7 +86,7 @@ class ScreenPage(Page):
         if log:
             for ms, msg in screen_events(log, self.app.kit):
                 self.events.insert("end", "[%8d ms] %s" % (ms, msg))
-            self.ev_note.configure(text="Read from the measurement firmware's log through the ST-LINK.")
+            self.ev_note.configure(text="Read from the firmware's log through the ST-LINK (about every 5 s). "
+                                        "Run the self-test or a recording with the board's buttons; its lines appear here.")
         else:
-            self.ev_note.configure(text="Shown when the measurement firmware runs and the head is on J901. "
-                                        "The bench firmware gives its values directly, not through the log.")
+            self.ev_note.configure(text="Shown when the board is connected through the ST-LINK (Live board at the top).")

@@ -6,8 +6,8 @@ from tkinter import filedialog, messagebox, ttk
 
 from . import APP_VERSION, style
 from .board_link import LiveLink
-from .kit import APP_DIR
-from .recording import Recording, size_text
+from .kit import APP_DIR, ROOT_DIR
+from .recording import Recording, find_recordings, size_text
 
 
 class Page(ttk.Frame):
@@ -48,6 +48,7 @@ class App(tk.Tk):
         self.kit, self.cli = kit, cli
         self.rec_path = rec_path
         self.rec, self.link = None, None
+        self.pc_recordings = []                    # every recording folder found on this PC
         self.cache_dir = os.path.join(APP_DIR, "cache")
         self.data_dir = os.path.join(APP_DIR, "data")
         self.title("RFVD Rev A - demonstration (app %s)" % APP_VERSION)
@@ -87,6 +88,7 @@ class App(tk.Tk):
         self.nb.bind("<<NotebookTabChanged>>", lambda e: self.current_page().on_show())
         self.mode_var.set(mode)
         self.set_mode(mode)
+        self.after(50, self.refresh_recordings)
         if rec_path:
             self.after(100, lambda: self.load_recording(rec_path))
         self.after(500, self._tick)
@@ -139,6 +141,10 @@ class App(tk.Tk):
         ttk.Label(bar, text="ST-LINK on J901 only  |  no USB cable in the board  |  bench supply 7.4 V, limit 0.50 A",
                   style="Muted.TLabel").pack(side="left")
         ttk.Button(bar, text="Open recording...", command=self.ask_recording).pack(side="right")
+        self.rec_pick = ttk.Combobox(bar, state="readonly", width=30)
+        self.rec_pick.pack(side="right", padx=(4, 6))
+        self.rec_pick.bind("<<ComboboxSelected>>", self._picked)
+        ttk.Label(bar, text="Recordings on this PC:", style="Muted.TLabel").pack(side="right")
         self.rec_label = ttk.Label(bar, text="No recording loaded", style="Muted.TLabel")
         self.rec_label.pack(side="right", padx=10)
         self.progress = ttk.Progressbar(bar, length=160, mode="determinate", maximum=1.0)
@@ -171,6 +177,33 @@ class App(tk.Tk):
         if self.link is None:
             return None, []
         return self.link.snapshot_state()
+
+    def recording_roots(self):
+        roots = [os.path.join(APP_DIR, "recordings"), os.path.join(ROOT_DIR, "RawData"), os.path.join(ROOT_DIR, "RFVData")]
+        if self.rec is not None:
+            roots.append(os.path.dirname(self.rec.path))
+            roots.append(self.rec.path)
+        return roots
+
+    def refresh_recordings(self):
+        try:
+            self.pc_recordings = find_recordings(self.recording_roots(), self.kit)
+        except Exception:
+            self.pc_recordings = []
+        self.rec_pick.configure(values=["%s  (%s)" % (r["name"], size_text(r["bytes"])) for r in self.pc_recordings])
+        if self.rec is not None:
+            for i, r in enumerate(self.pc_recordings):
+                if os.path.realpath(r["path"]) == os.path.realpath(self.rec.path):
+                    self.rec_pick.current(i)
+        elif not self.pc_recordings:
+            self.rec_pick.set("none found")
+
+    def _picked(self, _e=None):
+        i = self.rec_pick.current()
+        if 0 <= i < len(self.pc_recordings):
+            p = self.pc_recordings[i]["path"]
+            if self.rec is None or os.path.realpath(p) != os.path.realpath(self.rec.path):
+                self.load_recording(p)
 
     def ask_recording(self):
         start = os.path.dirname(self.rec.path) if self.rec else os.path.dirname(APP_DIR)
@@ -210,6 +243,7 @@ class App(tk.Tk):
                 self.progress.pack_forget()
                 self.rec = box["done"]
                 self.rec_label.configure(text="Recording %s  |  %s  |  %s" % (self.rec.name, self.rec.carrier_text, size_text(self.rec.size_bytes)))
+                self.refresh_recordings()
                 for p in self.pages:
                     p.on_recording()
                 return

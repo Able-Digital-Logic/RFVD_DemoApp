@@ -42,6 +42,35 @@ def recording_name(path, meta=None):
     return base
 
 
+def find_recordings(roots, kit):
+    """Every recording folder (a folder with SEGnnnn.RFV files) under the given folders, newest name first.
+    Each: dict(name, path, bytes, segments). The name is the folder name, or built from the META block."""
+    seen, out = set(), []
+    for root in roots:
+        if not root or not os.path.isdir(root):
+            continue
+        for d, dirs, files in os.walk(root, followlinks=True):
+            dirs.sort()
+            segs = [f for f in files if f.upper().startswith("SEG") and f.upper().endswith(".RFV")]
+            real = os.path.realpath(d)
+            if not segs or real in seen:
+                continue
+            seen.add(real)
+            meta = None
+            try:
+                with open(os.path.join(d, sorted(segs)[0]), "rb") as fh:
+                    b = fh.read(kit.rr.BLOCK)
+                h, why = kit.rr.check_block(b)
+                if why is None and h[2] == kit.rr.BLK_META:
+                    meta = kit.rr.parse_meta(b)
+            except (OSError, Exception):
+                meta = None
+            out.append({"name": recording_name(d, meta), "path": d, "segments": len(segs),
+                        "bytes": sum(os.path.getsize(os.path.join(d, f)) for f in segs)})
+    out.sort(key=lambda r: r["name"], reverse=True)
+    return out
+
+
 class Recording:
     def __init__(self, kit, path, cache_dir):
         self.kit, self.path, self.cache_dir = kit, os.path.abspath(path), cache_dir

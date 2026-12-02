@@ -169,9 +169,18 @@ class EmulatedScreen(tk.Canvas):
             getattr(self, "_draw_" + ul.SCREEN_NAME[m.screen])()
         st = self.data.get("board_state")
         if st and m.display_on:
-            self._r(10, 132, 220, 56, fill=BLACK, outline=ORANGE, width=2)
-            self._t(120, 150, st, size=13, color=ORANGE, bold=True, anchor="center")
-            self._t(120, 172, "from the firmware log", size=8, color=GRAY, anchor="center")
+            head, _sep, detail = st.partition(": ")
+            if head in ("RECORDING", "SCANNER MODE"):
+                # the board's own screen is dark in these states
+                self._r(14, 118, 212, 74, fill=BLACK, outline=ORANGE, width=2)
+                self._t(120, 136, head, size=13, color=ORANGE, bold=True, anchor="center")
+                self._t(120, 157, "the board's display is off", size=8, color=WHITE, anchor="center")
+                self._t(120, 175, "from the firmware log", size=7, color=GRAY, anchor="center")
+            else:
+                # a notice in the header bar, as the newest event of the firmware log
+                self._r(0, 0, W, HEAD, fill=ORANGE)
+                self._t(4, 11, "! " + head, size=9, color=BLACK, bold=True, anchor="w")
+                self._t(4, 26, (detail or "see the firmware log") + " (log)", size=7, color=BLACK, anchor="w")
 
     def _draw_dark(self):
         self._t(120, 130, "display off", size=10, color=DARK, anchor="center")
@@ -285,6 +294,8 @@ class EmulatedScreen(tk.Canvas):
         if not sess:
             self._lines(46, ["No recordings found."])
         self._t(6, 236, "Page %d of %d, %d sessions" % (page + 1, pages, len(sess)), size=8)
+        if d.get("past_note"):
+            self._t(6, 248, "(%s: the board's list is on its card)" % d["past_note"], size=6.5, color=GRAY)
         self._nav()
 
     def _draw_cal(self):

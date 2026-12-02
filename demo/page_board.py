@@ -38,7 +38,23 @@ def live_rows(state, kit):
         ("+5V_A monitor", "%.3f V" % (b["v5a_mv"] / 1000.0), ""),
         ("Board temperature (TMP117)", ("%.2f °C" % (b["tmp117_centi_c"] / 100.0)) if b["tmp117_ok"] else "no answer", ok(b["tmp117_ok"])),
     ]
+    rows += selftest_rows(state, kit)
     return rows
+
+
+def selftest_rows(state, kit):
+    """The newest self-test of the firmware log (run with the board's buttons: SELF, then RUN)."""
+    log = (state or {}).get("log") or ""
+    if not log:
+        return [("Self-test", "log not read yet", "")]
+    rows = kit.rb.parse_selftest(log)
+    if not rows:
+        return [("Self-test", "no run in the log (SELF, then RUN on the board)", "")]
+    out = [("Self-test, newest run (firmware log)", "", "")]
+    for name, (res, det) in rows.items():
+        word = {0: "SKIP", 1: "PASS", 2: "WARN", 3: "FAIL"}.get(res, "?")
+        out.append(("   " + name, "%s  %s" % (word, det), {1: "PASS", 3: "CHECK"}.get(res, "")))
+    return out
 
 
 def recording_rows(rec):

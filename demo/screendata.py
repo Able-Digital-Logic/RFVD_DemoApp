@@ -2,6 +2,7 @@
 does not have stays out (the screen shows '--'). Live values win over recording values."""
 import os
 
+SELFTEST_RESULT = {0: "SKIP", 1: "PASS", 2: "WARN", 3: "FAIL"}     # rfvd_selftest_t result codes
 CARRIER_SHORT = ["1.5 T 63.87 MHz", "MITS 64.00 MHz", "3 T 127.73 MHz", "MITS 128.00 MHz", "2.89 T 123.2 MHz"]
 
 
@@ -25,19 +26,7 @@ def from_recording(rec):
         d.update(battery_pct=h.get("soc_pct"), battery_v=h.get("vbat_mv", 0) / 1000.0, power_tag="ON BATT",
                  board_c=h.get("tmp117_c"), mcu_c=h.get("mcu_c"), air_c=h.get("sht40_c"), rh=h.get("rh"),
                  v5a_v=h.get("v5a_mv", 0) / 1000.0)
-    size = rec.size_bytes
-    d["past"] = [(rec.name, "%.0f MB, %d seg" % (size / 1e6, len(rec.segments)))]
-    parent = os.path.dirname(rec.path)
-    try:
-        others = sorted(n for n in os.listdir(parent) if n[:8].isdigit() and os.path.isdir(os.path.join(parent, n)))
-    except OSError:
-        others = []
-    for n in others:
-        if n != rec.name:
-            p = os.path.join(parent, n)
-            segs = [f for f in os.listdir(p) if f.upper().endswith(".RFV")]
-            mb = sum(os.path.getsize(os.path.join(p, f)) for f in segs) / 1e6
-            d["past"].append((n, "%.0f MB, %d seg" % (mb, len(segs))))
+    d["past"] = [(rec.name, "%.0f MB, %d seg" % (rec.size_bytes / 1e6, len(rec.segments)))]
     return d
 
 
@@ -75,17 +64,22 @@ def from_live(state, kit, screen_events=None, screen_state=None):
                 break
         rows = rb.parse_selftest(log)
         if rows:
-            d["selftest_rows"] = [(rb.RESULT_TEXT.get(res, "?"), "%s: %s" % (name.lower(), det)) for name, (res, det) in rows.items()]
+            d["selftest_rows"] = [(SELFTEST_RESULT.get(res, "?"), "%s: %s" % (name.lower(), det)) for name, (res, det) in rows.items()]
         if screen_state is not None:
-            st = screen_state(log, kit)
+            now_ms = a["uptime_s"] * 1000.0 if a else None
+            st = screen_state(log, kit, now_ms=now_ms)
             if st:
                 d["board_state"] = st
     return d
 
 
-def merged(rec, state, kit, screen_state=None):
+def merged(rec, state, kit, screen_state=None, past=None):
+    """past: the recordings found on this PC (the board's own list on its card cannot be read through the ST-LINK)."""
     d = from_recording(rec)
     live = from_live(state, kit, screen_state=screen_state)
     if live:
         d.update(live)
+    if past:
+        d["past"] = [(r["name"], "%.0f MB, %d seg" % (r["bytes"] / 1e6, r["segments"])) for r in past]
+        d["past_note"] = "on this PC"
     return d

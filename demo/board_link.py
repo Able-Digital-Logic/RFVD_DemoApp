@@ -12,6 +12,7 @@ import time
 
 POLL_S = 1.5          # one read of the bring-up block; each read starts STM32_Programmer_CLI (about 1 s)
 LOG_POLL_S = 3.0      # the measurement firmware gives only its log
+LOG_EVERY = 3         # bench and storage firmware: read their log too, every 3rd poll (about every 5 s)
 
 
 class LiveLink(threading.Thread):
@@ -44,6 +45,7 @@ class LiveLink(threading.Thread):
     # ------------------------------------------------------------------ polling
     def run(self):
         image = None
+        polls = 0
         while not self.stop_flag.is_set():
             try:
                 job = self.jobs.get_nowait()
@@ -62,9 +64,17 @@ class LiveLink(threading.Thread):
                             raise
                         image = None
                         continue
-                    self._publish(image, snap, None)
+                    log_text = None
+                    polls += 1
+                    if polls % LOG_EVERY == 1:          # the bench firmware logs its self-test rows and UI events
+                        try:
+                            log_text = self.board.read_log(image)
+                        except self.kit.rb.BoardError:
+                            log_text = None
+                    self._publish(image, snap, log_text)
                     self.stop_flag.wait(POLL_S)
                     continue
+                polls = 0
                 image, snap = self.board.identify()
                 if image is None:
                     key, text = self.board.read_log_any()
@@ -191,24 +201,49 @@ def speeds(text):
     return w, r
 
 
-def screen_events(log_text, kit):
-    """What the firmware log says about the screen and recordings: newest first, at most 8 lines."""
-    out = []
-    for ms, msg in kit.rb.log_lines(log_text or ""):
-        if msg.startswith("ui: ") or msg.startswith("record ") or msg.startswith("recording "):
-            out.append((ms, msg))
-    return out[-8:][::-1]
+EVENT_PREFIXES = ("ui: ", "record ", "recording ", "app: record", "app: scanner", "selftest ")
 
 
-def screen_state_from_log(log_text, kit):
-    """RECORDING / RUN ENDED / SCANNER MODE / None from the newest ui and record lines of the log."""
-    for _ms, msg in screen_events(log_text, kit):
+def screen_events(log_text, kit, n=12):
+    """Screen, recording and self-test lines of the firmware log: newest first, at most n."""
+    out = [(ms, msg) for ms, msg in kit.rb.log_lines(log_text or "") if msg.startswith(EVENT_PREFIXES)]
+    return out[-n:][::-1]
+
+
+def _start_rc(msg):
+    """rc of a 'ui: start <carrier> rc <n>' line, or None."""
+    if not msg.startswith("ui: start ") or " rc " not in msg:
+        return None
+    try:
+        return int(msg.rsplit(" rc ", 1)[1].split()[0])
+    except ValueError:
+        return None
+
+
+def screen_state_from_log(log_text, kit, now_ms=None, refused_s=20.0):
+    """RECORDING / RUN ENDED / SCANNER MODE / NOT STARTED ... / None from the newest lines of the log.
+    A refused start is shown for refused_s seconds of board time only (now_ms: the board's clock in ms;
+    without it the newest log line stands for now)."""
+    lines = [(ms, msg) for ms, msg in kit.rb.log_lines(log_text or "") if msg.startswith(EVENT_PREFIXES)]
+    if not lines:
+        return None
+    now = now_ms if now_ms is not None else lines[-1][0]
+    for i in range(len(lines) - 1, -1, -1):
+        ms, msg = lines[i]
+        rc = _start_rc(msg)
+        if rc is not None and rc != 0 or msg.startswith("app: record start refused"):
+            if now - ms > refused_s * 1000.0:
+                return None
+            recent = " ".join(m for _t, m in lines[max(0, i - 3):i + 1])
+            if "not in this image" in recent:
+                return "NOT STARTED: no recorder in this firmware"
+            return "NOT STARTED (rc %s)" % rc if rc is not None else "NOT STARTED"
         if msg.startswith("ui: scanner mode on"):
             return "SCANNER MODE"
         if msg.startswith("ui: scanner mode off"):
             return None
         if msg.startswith("record stop") or msg.startswith("ui: stop"):
             return "RUN ENDED"
-        if msg.startswith("record start") or msg.startswith("ui: start"):
+        if msg.startswith("record start:") or rc == 0:
             return "RECORDING"
     return None
