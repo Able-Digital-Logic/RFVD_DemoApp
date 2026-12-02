@@ -1,0 +1,97 @@
+{
+ "note": "Images this kit allows. Checksums are of the .hex files. Addresses are valid for these files only.",
+ "images": {
+  "bench": {
+   "env": "bringup_bench",
+   "file": "bringup_bench.hex",
+   "sha256": "77fad729e51242fdb90950cfe936d9c4ec08ac47ce0eba759780766de9a3b824",
+   "bytes": 100756,
+   "vars": {
+    "g_bringup_3a": [
+     "0x24004804",
+     "0x3C"
+    ],
+    "g_bringup_3b": [
+     "0x24004840",
+     "0x74"
+    ]
+   },
+   "log": {
+    "buf": [
+     "0x24001120",
+     "0x2000"
+    ],
+    "head": "0x24003120"
+   }
+  },
+  "storage": {
+   "env": "bringup_3c",
+   "file": "bringup_3c.hex",
+   "sha256": "a0a356f4f8525d7c14d990a36f653004132dcd0132f3d05f75f36bab4c7ec776",
+   "bytes": 87168,
+   "vars": {
+    "g_bringup_3a": [
+     "0x24005E88",
+     "0x3C"
+    ],
+    "g_bringup_3b": [
+     "0x24005EC4",
+     "0x74"
+    ],
+    "g_bringup_3c": [
+     "0x24005F38",
+     "0x138"
+    ]
+   },
+   "log": {
+    "buf": [
+     "0x24000FDC",
+     "0x2000"
+    ],
+    "head": "0x24002FDC"
+   }
+  },
+  "measure": {
+   "env": "bench_measure",
+   "file": "bench_measure.hex",
+   "sha256": "a332b4ea1cf41661ba4488e3e28790678e365d178aada2672e14986780261772",
+   "bytes": 215756,
+   "vars": {},
+   "log": {
+    "buf": [
+     "0x24008EFC",
+     "0x2000"
+    ],
+    "head": "0x2400AEFC"
+   }
+  },
+  "measure_spe": {
+   "env": "bench_measure_spe",
+   "file": "bench_measure_spe.hex",
+   "sha256": "46b304ccc350b3d8bb6c166e5f19825c5623f6561ab37e48b2ef03ae6e070b96",
+   "bytes": 215692,
+   "vars": {},
+   "log": {
+    "buf": [
+     "0x24008EFC",
+     "0x2000"
+    ],
+    "head": "0x2400AEFC"
+   }
+  },
+  "measure_nocrc": {
+   "env": "bench_measure_nocrc",
+   "file": "bench_measure_nocrc.hex",
+   "sha256": "bb4b8c4c59bd12bdfe5947b0c0b2cfdb0b05e82b5f8094d73a3c7056f25ff98c",
+   "bytes": 215660,
+   "vars": {},
+   "log": {
+    "buf": [
+     "0x24008EFC",
+     "0x2000"
+    ],
+    "head": "0x2400AEFC"
+   }
+  }
+ }
+}

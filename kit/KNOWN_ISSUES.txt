@@ -1,0 +1,143 @@
+Known issues of this kit (issue of 2026-11-22, program version 1.5)
+
+Not tried at all
+  - Nothing in this kit has been run on a board. Every expected value is a design figure.
+  - The program's commands to the ST programmer (E6, E7, E10, flash, log) were never run
+    against the ST software: it is not on the PC where the kit was made. E6 is the first
+    live use and only reads; its card gives a way by hand.
+  - The measurement firmware (E10 to E14) has never run on a board.
+  - The calibration experiments E12 to E14 are the least proven part of this kit. A review
+    of this issue by an outside reader found three ways to a wrong stored calibration
+    (see WHAT_CHANGED.txt); they were corrected and checked again. With a real board
+    more are to be expected. Treat the first calibration of a board as a trial: run E14
+    at both carriers, and keep every recording.
+
+Limits of the checks
+  - Nothing in a recording says at which frequency the generator was.
+    E12 (port J701) compares the two runs with the circuit model and with the meter
+    readings of E9. Two slips of the same kind, one in E9 and one in E12, are not found.
+    E13 (probe port J702) has no such check. There the level is taken at the tee, and the
+    adapter cable between tee and board changes the difference between the two carriers by
+    an amount the program does not know (by calculation for the 95 mm cable, with a velocity
+    factor of 0.7 assumed, not measured: the voltage at the board is about 0.2 dB above the
+    voltage at the tee at 63.87 MHz and 0.6 to 1 dB at 127.73 MHz). If the second run of E13
+    is made at 63.87 MHz and both frequencies are typed as the card expects them, the
+    calibration is stored with a wrong line for 127.73 MHz. The only sign is a note that
+    the two runs look alike. It appears when the two runs agree within 0.4 dB, so it can be
+    missing when the meter readings of the two runs do not repeat. K does not show the slip
+    reliably.
+  - The figures of the circuit model for the probe port (response, K from 1.04 to 1.12) are
+    for the port itself. With the adapter cable K lies higher, so notes on K are to be
+    expected, most at 127.73 MHz. The firmware's own calibration procedure, which is not
+    part of this kit, passes only a K between 1.0 and 1.2 (cal_proc.c).
+  - In E12 a recording whose two runs are alike at the generator's settings is refused
+    when the meter readings of E9 show another difference. If the frequencies were right,
+    the readings of E9 are what does not fit: the refusal says so, and E9 is repeated
+    before E12.
+  - With the generator's setting as the level (method g), steps of the generator that are
+    more than about 3 dB wrong leave E13 without a calibration.
+  - With the level known from the generator's setting only (method g), E14 cannot tell
+    whether the carrier typed is the right one; it says so.
+  - The volts command has no check of the carrier beyond the label in the file, which is
+    63.866 MHz after every power-up unless it was set on the RECORD screen.
+  - A recording that lost power, copied to the PC without the card's journal file, on a
+    card that still held an older recording at the same place, is read with old data after
+    its real end. Read recordings from the card.
+  - If invented readings are typed into a real record (a rehearsal without --sim), the
+    program cannot take them out again. See section 4 of the plan.
+  - A meter reading that was written wrongly on the card cannot be put right by the
+    program. E13 shows a reading that stands apart from the others of its run and asks once
+    more; if it is kept, the calibrated range gets smaller, or the calibration is stored as
+    a coarse one, or nothing is stored. The table of errors in the report shows the level.
+  - In E14, an operator who stays with the carrier typed although the level fits the line
+    of the other carrier gets the result with a note, not a refusal.
+  - In E9 the two readings without RF (the zero and the buffer) are not checked for volts
+    typed in place of millivolts.
+  - A recording that was made and then not used (for example the generator at the wrong
+    frequency) stays on the card. At the next reading the program lists it as new beside
+    the next one. Within one power-up of the board the names count up, so the later name
+    is the later recording. If the wrong one is picked, E12 refuses it. E13 asks, before
+    any reading is typed, whether the recording was made with the tee on J702 when it
+    answers in its first run like the one read for E12 (same settings, the three highest
+    levels within 3 %). A staircase made on J701 with other settings, or one that differs
+    by more than that, is not recognised: K then comes out at 1.00 to 1.03 at both carriers
+    with almost no spread, and the note on K says so. The question can also appear on
+    a right recording, on a board whose two ports answer alike; the answer is then y.
+    The E13 card starts by renaming the folder REC on the card, so that the program
+    sees only the new recording and takes it by itself.
+  - A recording that was read before can be read again by the same experiment. If a new
+    recording is on the card as well, the program asks before the old one is used. With
+    only the old one on the card it does not ask.
+  - A repeat of E13 with the recording of the run before asks steps 3 to 5 again; they are
+    answered from the card as it was filled in, and the folder REC is not renamed again.
+  - E4 repeated on a board that had other firmware: if 'Start Programming' was clicked and
+    the card was left before the question about 'Download verified', the record still
+    names the firmware that was on the board before. Finish E4 before any other card.
+  - The rehearsal does not ask for a drive letter and does not wait at the two self-test
+    steps of E10; the real run does both.
+  - The simulated board of the rehearsal follows the circuit model exactly. A real board
+    will not: expect notes in E12 and E13 that the rehearsal never shows.
+  - E12 and E13 do not find the level steps if the reading with RF off moves by more than
+    4 mV between the two runs. They can also fail if the lowest level rises less than
+    4 mV above it. The message says so; a board that has warmed up moves less.
+  - A zero that jumps in the last second before RF goes on forms no steady stretch of its
+    own and goes into the line of that run.
+  - Every level is counted from the RF-off stretch at the start of the recording. If
+    the stretch near the RF-off value just before a run lies more than 0.5 mV from the
+    start, the program shows it and asks whether RF was off during the whole pause
+    before that run. With y the run is counted from that stretch (the zero has moved).
+    With n nothing changes (a first level was set too low and then put right, or RF was
+    only turned down). A wrong answer puts that difference into the line of that run.
+    Up to 0.5 mV nothing is asked and nothing is taken off, so a zero that moved by
+    less stays in the line. The result has a row for the stretch, with a note above
+    1 mV. A zero that moves while a run is being made, which takes minutes with a
+    meter, is never taken out: it is in the levels of that run, most in the low ones.
+    Let the board warm up before E13. The 0.5 mV is this kit's own figure.
+  - The level steps are found only if the reading with RF off is steady within about
+    0.4 mV. A reading that wanders more is refused with a message that names other causes.
+  - E12, level check with a meter: a reading typed without its minus sign (1.4 for -1.4)
+    is noted, not refused. E12 then passes with levels that are too high, and E13 stops on
+    K or stores a wrong K. The lines of E13 themselves are not touched by this.
+  - A recording is tied to the experiment that read it first, even when that experiment
+    refused it (E14 typed in place of E13). The way out is in the program's message: add
+    a letter to the name of the recording's folder on the card (tried on the card path
+    of the program, not with a real card).
+  - If the board's zero lies more than 10 mV from the zero of the calibration, E14 refuses
+    the recording as 'RF was on at its start', and the volts command converts with the
+    zero of the calibration and says so in a note. Whether a real board stays within
+    10 mV between a warm calibration and a cold start is not known. If it does not: E13
+    again on the board as it is.
+  - The volts command prints 'RF off' for every stretch within 3 mV of the start of the
+    recording, also when a very low level was applied there.
+  - E14 with the generator's setting as the level: the level is typed in dBm, also for a
+    generator that shows volts (the card says how).
+  - E14 and volts take any frequency typed below 96 MHz as 63.87 MHz and any above it as
+    127.73 MHz.
+  - The bundle holds the record, the log and the report, not the recordings (they are too
+    large). A recording that an experiment used is copied to results/board_N/recordings on
+    the PC if it is smaller than 400 MB (about two minutes of recording). A larger one,
+    which is every E13 made with a meter, stays on the card only: the program says so, and
+    the folder is copied by hand. A recording of a run that was not finished is not
+    copied. The program never deletes a recording from the card.
+
+  - The programming head is self-built and was not seen when this kit was made. E0 checks
+    it with a wiring table (ST user manual UM2910 Rev 5) and four checks. They count on
+    the three guide pins of the head and on the pin-1 mark of its 14-pin connector. A
+    broken wire in the flat cable is not found in E0; E4 then fails to connect, without
+    harm. The limits of check (c) and (d), 2 ohm and 10 ohm, are this kit's own.
+  - J801 grips both faces of the wide display cable (Omron XF2M, dual-sided contact). A
+    cable entered with its metal stripes facing the board still connects, with all 40
+    signals mirrored. By the pin lists the panel then has no supply and stays dark, and
+    the board's 3.3 V sits on four other panel pins (CSX, DB14, IM2, LED-K1). That is
+    outside the panel's data sheet; whether it damages the panel was not determined. E4
+    names the right way and asks for it before the cables go in. An earlier draft of
+    this file said that the cable fits one way only; that was wrong.
+Left as they are in this issue
+  - The J1401 pins are found with the meter, not by a printed pin-1 mark.
+  - Typing q at the question for the card's drive letter stops the step; for a drive Q
+    type  Q:
+  - START.bat shows Python's own error text if the folder "tools" is missing.
+  - BOARD_TRAVELER.md points to files of the project repository that are not in this kit.
+  - Some names in the summary table are built from internal names (for example "+5V A V").
+  - The cards were not shortened in this issue. A first-time reader found these parts long:
+    the swapped-probe readings of E1, the screen-text rows of E5, and the explanation of E13.

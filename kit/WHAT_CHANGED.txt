@@ -1,0 +1,132 @@
+What changed in the issue of 2026-11-22 (program version 1.5)
+
+  Layout only. The two card files became one file per experiment in the folder
+  "experiments", each with a header: purpose, materials needed, people needed and
+  estimated time. The two introductions are the sheets A and B in the same folder. The
+  guide is written for one board. E0 to E7 are given twice their usual time for the first
+  run. No step, limit, question, calculation or firmware file changed against the issue
+  of 2026-11-20; a results folder carries over.
+
+What changed in the issue of 2026-11-20 (program version 1.4)
+
+  E0   The wiring of the programming head is now on the card: which spring pin is for
+       which J901 pad, which pin of the 14-pin connector it goes to (ST user manual UM2910
+       Rev 5, Table 4 and Figure 6), and four checks (wiring, direction of the cable,
+       ground through the cable, no short with the cable plugged in).
+  E4   The card now says how the display lies and that both cables go in with their
+       metal stripes facing up, narrow cable first, and warns that J801 also takes the
+       wide cable the other way round, with every signal on the wrong pin. A dark screen
+       is answered by a look at how the display lies before the power goes on again.
+       The draft's list of known issues said that the cable fits one way only; that
+       was wrong.
+  E12, E13
+       An independent review of E12 to E14 on this issue found three ways to a wrong
+       stored calibration. (1) Every level was counted from the RF-off stretch at the
+       start of the recording, so a zero that moved before the second run went into the
+       line of 127.73 MHz and into K. The program now looks at the stretch just
+       before each run. If it lies more than 0.5 mV from the start, it asks whether RF
+       was off during the whole pause; with y the run is counted from that stretch (a
+       low level held by mistake looks the same as a zero that moved, so the program
+       does not decide by itself). The stretch is a row of the result.
+       (2) A staircase recorded on J701 could be picked for E13 and was stored as the
+       probe port's calibration. The
+       program now asks whether the recording was made with the tee on J702 when it
+       answers like the E12 recording, and the E13 card starts by renaming the folder
+       REC on the card, so that the program sees only the new recording.
+       (3) A second E13 took the old staircase again with new readings. The program now
+       asks before a recording that was read before is used while a new one is on the
+       card.
+  E13  The hint of the K stop names the causes that belong to method g.
+  E14, volts
+       What is typed for a generator that shows volts; a plain note when the zero is
+       not the recording's own.
+  No pass or stop limit and no firmware file changed. One calculation can change, and
+  only after a y to its question: the zero of a run in E12 and E13. New are two rows
+  with a note (the stretch before a run more than 1 mV from the start) and three
+  questions (RF off during the pause before a run; recording made on J702; use an old
+  recording again). A results folder of a draft carries over.
+
+The rest of this file is the list of the draft of 2026-11-19 (program version 1.3), which
+was not handed out.
+
+What changed in the second issue of the kit (program version 1.3, 2026-11-19)
+
+The first issue was checked again by two independent reviews after it was sent. In
+rehearsal and by reading the cards they found no step that damages a board when a card is
+followed, and the faults of the first list below. A draft of this issue was reviewed
+again; the second list comes from those reviews and from a look at every remaining limit. KNOWN_ISSUES.txt lists what is left. The firmware files are the same as before.
+
+Faults that could give a wrong record or a wrong calibration
+  Rehearsal      The hints printed during a rehearsal left out --sim, so that following them
+                 wrote invented readings into the record of a real board. Every hint printed
+                 on the screen in a rehearsal that holds a command now carries --sim, and
+                 every real experiment starts with the line REAL BOARD.
+  E4             An E4 left at the programming step could not be finished: the repeat asked
+                 for the current of a board without firmware. The program now asks whether
+                 programming was started.
+  E12            With the level check at the meter the generator was left at 127.73 MHz, and
+                 the card did not name the frequency of the first run. The steps now name
+                 63.87 MHz for the first run and 127.73 MHz for the second, and the frequency
+                 the generator shows is typed at the end.
+  E12            A second run made at the wrong frequency could be confirmed with "y". The
+                 program now compares the two runs with the meter readings of E9, both
+                 taken at the generator's settings. A recording whose runs are alike, or look
+                 as if made in the other order, while E9 shows that the board does not answer
+                 like that, is not used.
+  E13            At the probe port the same slip cannot be seen in a recording (see
+                 KNOWN_ISSUES.txt). The first issue asked one question there. In this issue
+                 the frequency is typed after each of the two runs, and two runs that look
+                 alike are noted.
+  E14, volts     A wrong carrier typed gave a result that was off by the distance between the
+                 two lines, with a note only. With a meter on the tee, E14 now tries both
+                 lines and asks when the level fits the other one clearly better. volts shows
+                 the label written into the file and says how far the other line would read.
+  Levels         The level lists of E12 and E13 are printed in dBm, in volts peak-to-peak and
+                 in millivolts rms, for generators that show volts; the limits and the check
+                 levels are given in volts as well.
+
+Limits that were too strict for a real board
+  E13            The response at the probe port includes the adapter cable between the tee
+                 and the board, which the circuit model does not. K at 127.73 MHz is a note
+                 only; K at 63.87 MHz stops the card beyond 0.85 to 1.45 (was 1.35).
+  E13            A calibration whose line misses the firmware's rule (0.2 dB) is not lost:
+                 it is stored as a coarse one (1 dB) or a rough one (3 dB), after the table
+                 of errors and, with a meter, a question; the report and volts say so.
+  E11            Noise above 199.8 uV is a note; it no longer stops the card.
+  E12, E13       The RF-off stretch between the two runs may lie up to 4 mV from the first.
+  E13            A meter reading is compared with the one before it by the step between the
+                 two settings, so a last step of 1 dB does not refuse right readings.
+
+Other corrections
+  E3             The supply reading is taken with the meter (the card says where). TP1402 up
+                 to 0.15 V above it is a note, not a stop.
+  E9             Volts typed into a millivolt field (the four readings with RF on) are asked
+                 again with the reason. The note at the last reading names RF left on. The
+                 board goes back on its standoffs. E9 does not start while the storage test
+                 firmware is on the board.
+  E10            The wording for a repeat; a card that is not seen is named as that.
+  E12            The level check is made at -1 dBm without an attenuator, and its two
+                 readings are compared with each other.
+  E13            On a first run the attenuator is measured before the tee goes onto J702,
+                 with the level set before RF is on. A repeat offers the set-up values of
+                 the run before. The time asked for is the time since the supply was switched
+                 on. Meter readings that were typed are kept for their recording and offered
+                 again in a repeat. A reading that stands apart from the others of its run is
+                 shown and asked once more. The calibrated range cannot start at a level that
+                 misses the limit. K is worked out from both recordings less their own zero.
+  E14, volts     A zero that has moved by 1 to 10 mV since the calibration is asked about; it
+                 no longer ends in "record again". A level above what the kit sets is asked
+                 once more. A result more than 3 dB off ends the card as not finished. volts
+                 prints lost samples, damaged blocks and the firmware's flags, and its figure
+                 shows the calibrated range.
+  Operator slips A wrong frequency typed after a run ends the card as not finished ("do it
+                 again"), not as STOP.
+  Typing         "3,001" is asked again (3001 or 3.001). A reading exactly on the edge of its
+                 window is no longer misjudged. OL is taken for resistance readings only.
+  Report         A value is shown with the digits it was typed with, up to five significant
+                 ones (7.38 V, not 7.4 V). The legend lies below
+                 each figure. Short logarithmic axes carry more labels.
+  Record         E4 done by hand notes the bench firmware in the record when the download was
+                 verified. A second recording with the name of an earlier one is copied to the
+                 PC as well. E0 counts for board 2 in the status list. The check command names
+                 what needs the ST tool. A run in which no reading was typed is not kept.
