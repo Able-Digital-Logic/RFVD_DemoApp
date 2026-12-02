@@ -1,0 +1,38 @@
+B mark
+B mark
+B mark
+B record
+B mark_hold
+B record
+B record
+B record
+B record
+B mark
+B record
+B mark
+B mark
+B record
+T 100 160
+T 60 280
+T 100 70
+B mark
+B record
+B mark
+B record
+B mark
+B record
+B both_hold
+B mark
+B mark
+B record
+B record_long
+B mark_hold
+B both_hold
+B mark_hold
+B mark
+B mark
+B mark
+B record
+B mark
+B record
+B record

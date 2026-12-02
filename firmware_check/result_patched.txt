@@ -1,0 +1,27 @@
+    [log] ui: bench display mode: +3V3_D stays on the LDO, the buck is never started
+    [log] ui: touch unavailable -1 (buttons still work)
+RECORD screen opened                         screen=2  app carrier: 1.5 T 63.87 MHz    carrier tile shows: RFVD | SENSOR-D Rev6 | > | 1.5 T 63.87 MHz | CARRIER: tap for next | 
+                                                       app scanner: off                scanner tile shows: [ ] SCANNER MODE | in the bore: display off | 
+RECORD short on CARRIER (press 1), +0.2 s    screen=2  app carrier: MITS 64.00 MHz     carrier tile shows: RFVD | SENSOR-D Rev6 | > | CARRIER: tap for next | MITS 64.00 MHz | 
+                                                       app scanner: off                scanner tile shows: [ ] SCANNER MODE | in the bore: display off | 
+  ... 2 s later                              screen=2  app carrier: MITS 64.00 MHz     carrier tile shows: RFVD | SENSOR-D Rev6 | > | CARRIER: tap for next | MITS 64.00 MHz | 
+                                                       app scanner: off                scanner tile shows: [ ] SCANNER MODE | in the bore: display off | 
+RECORD short on CARRIER (press 2), +0.2 s    screen=2  app carrier: 3 T 127.73 MHz     carrier tile shows: RFVD | SENSOR-D Rev6 | > | CARRIER: tap for next | 3 T 127.73 MHz | 
+                                                       app scanner: off                scanner tile shows: [ ] SCANNER MODE | in the bore: display off | 
+  ... 2 s later                              screen=2  app carrier: 3 T 127.73 MHz     carrier tile shows: RFVD | SENSOR-D Rev6 | > | CARRIER: tap for next | 3 T 127.73 MHz | 
+                                                       app scanner: off                scanner tile shows: [ ] SCANNER MODE | in the bore: display off | 
+RECORD short on CARRIER (press 3), +0.2 s    screen=2  app carrier: MITS 128.00 MHz    carrier tile shows: RFVD | SENSOR-D Rev6 | > | MITS 128.00 MHz | CARRIER: tap for next | 
+                                                       app scanner: off                scanner tile shows: [ ] SCANNER MODE | in the bore: display off | 
+  ... 2 s later                              screen=2  app carrier: MITS 128.00 MHz    carrier tile shows: RFVD | SENSOR-D Rev6 | > | MITS 128.00 MHz | CARRIER: tap for next | 
+                                                       app scanner: off                scanner tile shows: [ ] SCANNER MODE | in the bore: display off | 
+MARK short (focus to SCANNER), +0.2 s        screen=2  app carrier: MITS 128.00 MHz    carrier tile shows: RFVD | SENSOR-D Rev6 | MITS 128.00 MHz | CARRIER: tap for next | 
+                                                       app scanner: off                scanner tile shows: [ ] SCANNER MODE | in the bore: display off | > | 
+RECORD short on SCANNER (dialog)             screen=2  app carrier: MITS 128.00 MHz    carrier tile shows: RFVD | SENSOR-D Rev6 | SCANNER MODE | For use inside the MRI bore. | Display, touch and buck stay | OFF until you leave the mode. | 
+                                                       app scanner: off                scanner tile shows: Hold REC+MARK 3 s: leave mode |   and wake the display (only |   outside the bore). | CONFIRM turns the display off. | 
+    [log] ui: scanner mode on
+CONFIRM in the dialog                        screen=2  app carrier: MITS 128.00 MHz    carrier tile shows: RFVD | SENSOR-D Rev6 | SCANNER MODE | For use inside the MRI bore. | Display, touch and buck stay | OFF until you leave the mode. | 
+                                                       app scanner: ON                 scanner tile shows: Hold REC+MARK 3 s: leave mode |   and wake the display (only |   outside the bore). | CONFIRM turns the display off. | 
+    [log] ui: scanner mode off (REC+MARK)
+    [log] ui: touch unavailable -1 (buttons still work)
+REC+MARK 3 s (leave scanner mode)            screen=2  app carrier: MITS 128.00 MHz    carrier tile shows: RFVD | SENSOR-D Rev6 | MITS 128.00 MHz | CARRIER: tap for next | 
+                                                       app scanner: off                scanner tile shows: [ ] SCANNER MODE | in the bore: display off | > | 

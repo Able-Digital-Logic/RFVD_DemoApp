@@ -1,0 +1,17 @@
+--- firmwareDraft2/src/ui/ui.c	2026-12-02 12:25:26.093620671 -0800
++++ firmwareDraft2/src/ui/ui.c	2026-12-02 12:30:44.497970499 -0800
+@@ -757,6 +757,14 @@
+     if (a & UIL_ACT_SET_CARRIER) app_set_carrier(o->carrier);
+     if (a & UIL_ACT_SCANNER_ON)  { app_set_scanner_mode(true);  log_printf("ui: scanner mode on\n"); }
+     if (a & UIL_ACT_SCANNER_OFF) { app_set_scanner_mode(false); log_printf("ui: scanner mode off (REC+MARK)\n"); }
++    if (a & (UIL_ACT_SET_CARRIER | UIL_ACT_SCANNER_ON | UIL_ACT_SCANNER_OFF)) {
++        /* The redraw below reads s_app, which snapshot() filled before these actions ran.
++         * Take the app's new state now, so the tiles show the new carrier and scanner flag at once. */
++        app_get_status(&s_app);
++        c->carrier = s_app.carrier;
++        c->scanner_mode = s_app.scanner_mode || power_scanner_mode();
++        c->screen_allowed = power_screen_allowed();
++    }
+     if (a & UIL_ACT_RECORD_STOP) {
+         int rc = app_record_stop();
+         log_printf("ui: stop (RECORD held) rc %d\n", rc);

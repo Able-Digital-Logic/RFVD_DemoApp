@@ -1,0 +1,38 @@
+ 1 mark           screen=main     focus=0 dialog=0 display=1 carrier=0 scanner=0 msg=
+ 2 mark           screen=main     focus=1 dialog=0 display=1 carrier=0 scanner=0 msg=
+ 3 mark           screen=main     focus=2 dialog=0 display=1 carrier=0 scanner=0 msg=
+ 4 record         screen=cal      focus=0 dialog=0 display=1 carrier=0 scanner=0 msg=
+ 5 mark_hold      screen=main     focus=0 dialog=0 display=1 carrier=0 scanner=0 msg=
+ 6 record         screen=record   focus=0 dialog=0 display=1 carrier=0 scanner=0 msg=
+ 7 record         screen=record   focus=0 dialog=0 display=1 carrier=1 scanner=0 msg=
+ 8 record         screen=record   focus=0 dialog=0 display=1 carrier=2 scanner=0 msg=
+ 9 record         screen=record   focus=0 dialog=0 display=1 carrier=3 scanner=0 msg=
+10 mark           screen=record   focus=1 dialog=0 display=1 carrier=3 scanner=0 msg=
+11 record         screen=record   focus=0 dialog=1 display=1 carrier=3 scanner=0 msg=
+12 mark           screen=record   focus=1 dialog=1 display=1 carrier=3 scanner=0 msg=
+13 mark           screen=record   focus=0 dialog=1 display=1 carrier=3 scanner=0 msg=
+14 record         screen=record   focus=0 dialog=0 display=1 carrier=3 scanner=0 msg=
+15 tap 100,160    screen=record   focus=0 dialog=1 display=1 carrier=3 scanner=0 msg=
+16 tap 60,280     screen=record   focus=0 dialog=0 display=1 carrier=3 scanner=0 msg=
+17 tap 100,70     screen=record   focus=0 dialog=0 display=1 carrier=4 scanner=0 msg=
+18 mark           screen=record   focus=1 dialog=0 display=1 carrier=4 scanner=0 msg=
+19 record         screen=record   focus=0 dialog=1 display=1 carrier=4 scanner=0 msg=
+20 mark           screen=record   focus=1 dialog=1 display=1 carrier=4 scanner=0 msg=
+21 record         screen=record   focus=1 dialog=0 display=0 carrier=4 scanner=1 msg=
+22 mark           screen=record   focus=1 dialog=0 display=0 carrier=4 scanner=1 msg=
+23 record         screen=record   focus=1 dialog=0 display=0 carrier=4 scanner=1 msg=
+24 both_hold      screen=record   focus=1 dialog=0 display=1 carrier=4 scanner=0 msg=
+25 mark           screen=record   focus=2 dialog=0 display=1 carrier=4 scanner=0 msg=
+26 mark           screen=record   focus=3 dialog=0 display=1 carrier=4 scanner=0 msg=
+27 record         screen=record   focus=3 dialog=0 display=1 carrier=4 scanner=0 msg=
+28 record_long    screen=record   focus=3 dialog=0 display=1 carrier=4 scanner=0 msg=
+29 mark_hold      screen=main     focus=0 dialog=0 display=1 carrier=4 scanner=0 msg=
+30 both_hold      screen=service  focus=0 dialog=0 display=1 carrier=4 scanner=0 msg=
+31 mark_hold      screen=main     focus=0 dialog=0 display=1 carrier=4 scanner=0 msg=
+32 mark           screen=main     focus=1 dialog=0 display=1 carrier=4 scanner=0 msg=
+33 mark           screen=main     focus=2 dialog=0 display=1 carrier=4 scanner=0 msg=
+34 mark           screen=main     focus=3 dialog=0 display=1 carrier=4 scanner=0 msg=
+35 record         screen=status   focus=0 dialog=0 display=1 carrier=4 scanner=0 msg=
+36 mark           screen=status   focus=0 dialog=0 display=1 carrier=4 scanner=0 msg=
+37 record         screen=main     focus=0 dialog=0 display=1 carrier=4 scanner=0 msg=
+38 record         screen=record   focus=0 dialog=0 display=1 carrier=4 scanner=0 msg=
