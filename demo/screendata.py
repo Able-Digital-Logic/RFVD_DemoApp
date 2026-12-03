@@ -2,7 +2,10 @@
 does not have stays out (the screen shows '--'). Live values win over recording values."""
 import os
 
+from . import bench_req as br
+
 SELFTEST_RESULT = {0: "SKIP", 1: "PASS", 2: "WARN", 3: "FAIL"}     # rfvd_selftest_t result codes
+NOW_KEYS = ("battery_pct", "battery_v", "power_tag", "board_c", "mcu_c", "air_c", "rh", "pack_c", "v5a_v", "sd_mounted", "sd_text")
 CARRIER_SHORT = ["1.5 T 63.87 MHz", "MITS 64.00 MHz", "3 T 127.73 MHz", "MITS 128.00 MHz", "2.89 T 123.2 MHz"]
 
 
@@ -53,8 +56,56 @@ def from_live(state, kit, screen_events=None, screen_state=None):
             d["bench_line"] = "Bench display: LDO, buck off"
         if image == "storage":
             d["sd_text"] = "storage test firmware: no screen"
-    log = state.get("log") or ""
-    if log:
+    bench = state.get("bench") if image == "bench_req" else None
+    now_ms = a["uptime_s"] * 1000.0 if a else None
+    if bench:
+        d["source"] = "live board (measurement firmware, status block)"
+        d.update(fw=state.get("bench_label"), uptime=hms(bench["uptime_ms"] // 1000),
+                 supply_mode=br.POWER_MODE.get(bench["power_mode"], "?"), sd_mounted=bench["sd_state"] == 2,
+                 sd_text=br.SD_STATE.get(bench["sd_state"], "?"))
+        now_ms = bench["uptime_ms"]
+        if 0 <= bench["carrier"] < len(CARRIER_SHORT):
+            d["carrier_index"] = bench["carrier"]
+        if bench["power_mode"] in (0, 1):
+            d["bench_line"] = "Bench display: LDO, buck off"
+        if bench["record_seconds"] or bench["bytes"]:
+            d["last_run"] = "%s, %s, %d marks, %d gaps" % (hms(bench["record_seconds"]), br.fmt_bytes(bench["bytes"]),
+                                                            bench["marks"], bench["gaps"])
+        if bench["rows"]:
+            d["selftest_rows"] = [(w, "%s: %s" % (n.lower(), det)) for n, w, det, _r in br.selftest_words(bench)]
+            t = next((br.temps_from_detail(det) for n, _r, det in bench["rows"] if n == "TEMPS"), None)
+            if t and not state.get("live_temps"):
+                d["board_c"] = t[0]
+                if t[1] is not None:
+                    d.update(air_c=t[1], rh=t[2])
+        bt = state.get("live_battery")
+        if bt:
+            d.update(battery_v=bt["vbat_mv"] / 1000.0, power_tag=br.power_tag(bt))
+            if bt["soc_pct"] <= 100:
+                d["battery_pct"] = bt["soc_pct"]
+            if bt["pack_temp_centi_c"] != br.BATT_TEMP_UNKNOWN:
+                d["pack_c"] = bt["pack_temp_centi_c"] / 100.0
+        if bench["app_last_error"]:
+            d["last_error"] = "%d: %s" % (bench["app_last_error"], br.ERR.get(bench["app_last_error"], "Error"))
+        lt = state.get("live_temps")
+        if lt:
+            d["mcu_c"] = lt["mcu_die_c"]
+            if lt["tmp117_ok"]:
+                d["board_c"] = lt["tmp117_c"]
+            if lt["sht40_ok"]:
+                d.update(air_c=lt["sht40_c"], rh=lt["sht40_rh"])
+        live_st = br.screen_state(bench)
+        if live_st == "RECORDING":
+            d["board_state"] = "RECORDING: %s, %s" % (hms(bench["record_seconds"]), br.fmt_bytes(bench["bytes"]))
+            d["board_state_src"] = "from the board's status block"
+        elif live_st:
+            d["board_state"] = live_st
+            d["board_state_src"] = "from the board's status block"
+    diag = state.get("diagnosis") or {}
+    if image == "not in the kit" and diag.get("version"):
+        d["fw"] = diag["version"] + " (not in the kit)"
+    log = br.normalise_log(state.get("log") or "")
+    if log and not bench:
         for _ms, msg in reversed(rb.log_lines(log)):          # the carrier of the newest start, if any
             if msg.startswith("record start: ") or msg.startswith("ui: start "):
                 for i, name in enumerate(CARRIER_SHORT):
@@ -62,12 +113,14 @@ def from_live(state, kit, screen_events=None, screen_state=None):
                         d["carrier_index"] = i
                         break
                 break
+    if log:
         rows = rb.parse_selftest(log)
-        if rows:
+        if rows and "selftest_rows" not in d:
             d["selftest_rows"] = [(SELFTEST_RESULT.get(res, "?"), "%s: %s" % (name.lower(), det)) for name, (res, det) in rows.items()]
-        if screen_state is not None:
-            now_ms = a["uptime_s"] * 1000.0 if a else None
+        if screen_state is not None and "board_state" not in d:
             st = screen_state(log, kit, now_ms=now_ms)
+            if st == "RECORDING" and bench:
+                st = "RUN ENDED"                              # the status block says it is not recording
             if st:
                 d["board_state"] = st
     return d
@@ -78,6 +131,8 @@ def merged(rec, state, kit, screen_state=None, past=None):
     d = from_recording(rec)
     live = from_live(state, kit, screen_state=screen_state)
     if live:
+        for k in NOW_KEYS:                    # the board's present state: only from the live board, not from an old recording
+            d.pop(k, None)
         d.update(live)
     if past:
         d["past"] = [(r["name"], "%.0f MB, %d seg" % (r["bytes"] / 1e6, r["segments"])) for r in past]

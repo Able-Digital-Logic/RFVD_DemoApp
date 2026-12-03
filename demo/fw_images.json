@@ -1,0 +1,119 @@
+{
+ "note": "Firmware images that are not in the app's kit copy, with their RAM addresses. The app uses these addresses only after the board passes the checks in demo/bench_req.py. Addresses are valid for these exact files only.",
+ "source": "C:\\RFVD\\Board1_flashed_firmware_2026-11-30 (README.txt and source/manifest_final.json). Newer BringupSteps.zip, firmware round 4 of 2026-11-30.",
+ "images": {
+  "measure_spe_c": {
+   "file": "bench_measure_spe.hex (newer kit; env bench_measure_spe_c)",
+   "version": "rfvd-rev6-0.1.1-c1",
+   "sha256": "4ad1c6ec4c1f4e62c139538ea9e9c0917c21ff7a5b10d1a063d073073e8c0f02",
+   "head_sha256": "127e040f574dc671844465f520c0e1acf796d15c79a36f38f2eac315f63d0046",
+   "records": true,
+   "vars": {
+    "g_bench_req": [
+     "0x24040000",
+     "0x4E0"
+    ]
+   },
+   "log": {
+    "buf": [
+     "0x240092A4",
+     "0x2000"
+    ],
+    "head": "0x2400B2A4"
+   },
+   "statics": {
+    "platform.c:s_reset_cause": [
+     "0x2400006C",
+     "0x1"
+    ],
+    "sample_clock.c:s_diag": [
+     "0x24015E18",
+     "0x30"
+    ]
+   },
+   "temps": {
+    "read": [
+     "0x24008568",
+     "0x38"
+    ],
+    "s_t": "0x2400857C",
+    "s_tmp_id": "0x24008596",
+    "s_sht_serial": "0x24008578",
+    "s_tmp_present": "0x24008598",
+    "s_sht_present": "0x24008572",
+    "how": "Not in manifest_final.json. Found in this exact file: temps_init (0x0800E69C) calls memset(0x2400857C, 0, 24) = memset(&s_t, 0, sizeof s_t) and logs s_tmp_id (0x24008596) and s_sht_serial (0x24008578); temps_task (0x0800E760) stores tmp117_c +0, sht40_c +4, sht40_rh +8, mcu_die_c +0xC, tmp117_ok +0x10, sht40_ok +0x11, rtc +0x14 (rfvd_temps_t). The app checks the values on every read (demo/bench_req.py temps_check)."
+   },
+   "window": [
+    "0x24008568",
+    "0x2FC8"
+   ],
+   "window_note": "One read covers the temperature statics, the log ring and head, and the battery statics.",
+   "battery": {
+    "s_status": "0x2400B518",
+    "s_cut": "0x2400B4F0",
+    "s_fail": "0x2400B4F6",
+    "how": "Not in manifest_final.json. Found in this exact file: battery_get (0x08011474) copies 24 bytes from 0x2400B518 (rfvd_battery_status_t s_status); battery_task stores soc_pct = 255 at +0x0C and s_cut.low at +0x10 there on a failed read, and at its end copies its 24-byte stack struct (soc_pct +0x0C, five flags +0x0D..+0x11, faults +0x14) to it. s_cut (batt_cutoff_t) at 0x2400B4F0: low +3, critical +4. s_fail at 0x2400B4F6."
+   }
+  },
+  "measure_c": {
+   "file": "bench_measure_c.hex (newer kit; env bench_measure_c)",
+   "version": "rfvd-rev6-0.1.1-c1",
+   "sha256": "b56b5208d66b6b6e60fabad3350b5f0afa89495005431ba82060cbd91cbd2a1f",
+   "records": false,
+   "note": "AD7380 non-SPE stream: self-test 're-arm' FAIL on board 1; a record start stops after 200 ms (No ADC data).",
+   "vars": {
+    "g_bench_req": [
+     "0x24040000",
+     "0x4E0"
+    ]
+   },
+   "log": {
+    "buf": [
+     "0x240092A4",
+     "0x2000"
+    ],
+    "head": "0x2400B2A4"
+   },
+   "statics": {
+    "platform.c:s_reset_cause": [
+     "0x2400006C",
+     "0x1"
+    ],
+    "sample_clock.c:s_diag": [
+     "0x24015E18",
+     "0x30"
+    ]
+   }
+  },
+  "measure_nocrc_c": {
+   "file": "bench_measure_nocrc_c.hex (newer kit; env bench_measure_nocrc_c)",
+   "version": "rfvd-rev6-0.1.1-c1",
+   "sha256": "bbc8b363d632716b8dec6840431721ede79f325cd10d117171ef3b3189adbf55",
+   "records": false,
+   "note": "As bench_measure_c.",
+   "vars": {
+    "g_bench_req": [
+     "0x24040000",
+     "0x4E0"
+    ]
+   },
+   "log": {
+    "buf": [
+     "0x240092A4",
+     "0x2000"
+    ],
+    "head": "0x2400B2A4"
+   },
+   "statics": {
+    "platform.c:s_reset_cause": [
+     "0x2400006C",
+     "0x1"
+    ],
+    "sample_clock.c:s_diag": [
+     "0x24015E18",
+     "0x30"
+    ]
+   }
+  }
+ }
+}

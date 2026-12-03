@@ -173,9 +173,11 @@ class EmulatedScreen(tk.Canvas):
             if head in ("RECORDING", "SCANNER MODE"):
                 # the board's own screen is dark in these states
                 self._r(14, 118, 212, 74, fill=BLACK, outline=ORANGE, width=2)
-                self._t(120, 136, head, size=13, color=ORANGE, bold=True, anchor="center")
-                self._t(120, 157, "the board's display is off", size=8, color=WHITE, anchor="center")
-                self._t(120, 175, "from the firmware log", size=7, color=GRAY, anchor="center")
+                self._t(120, 134, head, size=13, color=ORANGE, bold=True, anchor="center")
+                self._t(120, 153, detail or "the board's display is off", size=8, color=WHITE, anchor="center")
+                if detail:
+                    self._t(120, 166, "the board's display is off", size=7, color=WHITE, anchor="center")
+                self._t(120, 180, self.data.get("board_state_src") or "from the firmware log", size=7, color=GRAY, anchor="center")
             else:
                 # a notice in the header bar, as the newest event of the firmware log
                 self._r(0, 0, W, HEAD, fill=ORANGE)

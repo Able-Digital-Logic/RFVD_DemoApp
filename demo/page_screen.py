@@ -4,6 +4,7 @@ from tkinter import ttk
 
 from . import style
 from .app import Page
+from .bench_controls import BenchControls
 from .board_link import screen_events, screen_state_from_log
 from .screen import EmulatedScreen
 from .screendata import merged
@@ -48,6 +49,9 @@ class ScreenPage(Page):
         self.msg = tk.Label(holder, text="", bg="#fff4e5", fg=style.INK, wraplength=540, justify="left", font=style.UI_FONT, padx=10, pady=8)
         ttk.Label(right, text="Keys: M = MARK, R = RECORD, Esc = hold MARK (back), L = hold RECORD, S = hold REC+MARK",
                   style="CardMuted.TLabel").pack(anchor="w", pady=(10, 0))
+        self.controls_holder = ttk.Frame(right, style="Card.TFrame")
+        self.controls_holder.pack(fill="x")
+        self.controls = BenchControls(self.controls_holder, app)
         ttk.Label(right, text="Newest screen and recording lines of the firmware log", style="Card.TLabel",
                   font=style.UI_BOLD).pack(anchor="w", pady=(18, 4))
         from .scroll import scrolled_listbox
@@ -81,12 +85,19 @@ class ScreenPage(Page):
             self._last = key
             self.screen.set_data(d)
         self.src.configure(text="Values from: " + (d.get("source") or "nothing yet - open a recording or connect the board"))
+        bench = st and st.get("connected") and st.get("image") == "bench_req" and st.get("bench")
+        if bench:
+            self.controls.pack(fill="x", pady=(14, 0))
+            self.controls.on_tick(st)
+        else:
+            self.controls.pack_forget()
         self.events.delete(0, "end")
         log = (st or {}).get("log") if st else None
         if log:
             for ms, msg in screen_events(log, self.app.kit):
                 self.events.insert("end", "[%8d ms] %s" % (ms, msg))
-            self.ev_note.configure(text="Read from the firmware's log through the ST-LINK (about every 5 s). "
-                                        "Run the self-test or a recording with the board's buttons; its lines appear here.")
+            self.ev_note.configure(text="Read from the firmware's log through the ST-LINK (about every 5 s). " +
+                                        ("Start the self-test or a recording with the buttons above; its lines appear here."
+                                         if bench else "Run the self-test or a recording with the board's buttons; its lines appear here."))
         else:
             self.ev_note.configure(text="Shown when the board is connected through the ST-LINK (Live board at the top).")

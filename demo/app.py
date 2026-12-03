@@ -48,6 +48,7 @@ class App(tk.Tk):
         self.kit, self.cli = kit, cli
         self.rec_path = rec_path
         self.rec, self.link = None, None
+        self.bench_msg = ""                        # result of the last request to the measurement firmware
         self.pc_recordings = []                    # every recording folder found on this PC
         self.cache_dir = os.path.join(APP_DIR, "cache")
         self.data_dir = os.path.join(APP_DIR, "data")
@@ -132,7 +133,7 @@ class App(tk.Tk):
         for val, text in (("recording", "Recording only"), ("stlink", "Live board (ST-LINK)"), ("sim", "Simulated board (rehearsal)")):
             ttk.Radiobutton(right, text=text, value=val, variable=self.mode_var,
                             command=lambda: self.set_mode(self.mode_var.get())).pack(side="left", padx=4)
-        self.link_label = ttk.Label(right, text="", style="Muted.TLabel", width=40)
+        self.link_label = ttk.Label(right, text="", style="Muted.TLabel", wraplength=250, justify="left")
         self.link_label.pack(side="left", padx=(10, 0))
 
     def _footer(self):
@@ -260,11 +261,29 @@ class App(tk.Tk):
         if self.link is None:
             self.link_label.configure(text="")
         elif st and st.get("connected"):
-            self.link_label.configure(text="Connected: %s firmware" % st.get("image"))
+            img = st.get("image")
+            if img == "bench_req":
+                text = "Connected: %s, live status block" % (st.get("bench_label") or "measurement firmware")
+            elif img == "not in the kit":
+                text = "Connected: firmware not in the kit (log only)"
+            elif st.get("relaxed"):
+                text = "Connected: %s firmware, READ ONLY (identity check failed, see Board and temperature)" % img
+            else:
+                text = "Connected: %s firmware" % img
+            self.link_label.configure(text=text)
         elif st and st.get("error"):
-            self.link_label.configure(text="Not connected: %s" % st["error"][:60])
+            self.link_label.configure(text="Not connected: %s (see Board and temperature)" % st["error"])
         else:
             self.link_label.configure(text="Connecting ...")
+        res = self.link.job_result if self.link is not None else None
+        if res is not None and res.get("job") == "bench_request":
+            from .bench_controls import result_message
+            self.link.job_result = None
+            text, problem = result_message(res)
+            self.bench_msg = text
+            if problem:
+                from tkinter import messagebox
+                self.after(10, lambda: messagebox.showwarning("Board request", text))
         try:
             self.current_page().on_tick()
         except Exception as e:                     # a page must never stop the timer
